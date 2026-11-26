@@ -12,6 +12,14 @@ private let fiveLineHeight: CGFloat = 100
 
 struct ContentView: View {
     @AppStorage("anthropicAPIKey") private var apiKey: String = ""
+    @AppStorage("selectedModel") private var selectedModel: String = "claude-sonnet-4-20250514"
+
+    static let availableModels: [(id: String, label: String)] = [
+        ("claude-opus-4-6",           "Claude Opus 4.6"),
+        ("claude-sonnet-4-6",         "Claude Sonnet 4.6"),
+        ("claude-sonnet-4-20250514",  "Claude Sonnet 4 (May 2025)"),
+        ("claude-haiku-4-5-20251001", "Claude Haiku 4.5"),
+    ]
 
     @StateObject private var promptStore = PromptStore.shared
     @State private var prompt: String = PromptStore.shared.prompts.first ?? ""
@@ -190,6 +198,16 @@ struct ContentView: View {
 
             // ── Buttons ──
             HStack {
+                // Model selector (bottom-left)
+                Picker("", selection: $selectedModel) {
+                    ForEach(Self.availableModels, id: \.id) { model in
+                        Text(model.label).tag(model.id)
+                    }
+                }
+                .labelsHidden()
+                .frame(width: 210)
+                .disabled(appState == .processing)
+
                 Spacer()
 
                 if appState == .editing {
@@ -253,7 +271,8 @@ struct ContentView: View {
                     text: oldText,
                     prompt: prompt,
                     context: context,
-                    apiKey: apiKey
+                    apiKey: apiKey,
+                    model: selectedModel
                 )
                 await MainActor.run {
                     newText = result
@@ -281,7 +300,8 @@ struct ContentView: View {
                     currentText: currentNew,
                     prompt: prompt,
                     context: context,
-                    apiKey: apiKey
+                    apiKey: apiKey,
+                    model: selectedModel
                 )
                 await MainActor.run {
                     oldText = currentOld

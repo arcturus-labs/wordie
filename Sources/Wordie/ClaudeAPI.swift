@@ -42,7 +42,7 @@ struct ClaudeAPI {
         return message
     }
 
-    static func reprocess(originalText: String, currentText: String, prompt: String, context: String, apiKey: String) async throws -> String {
+    static func reprocess(originalText: String, currentText: String, prompt: String, context: String, apiKey: String, model: String) async throws -> String {
         guard !apiKey.isEmpty else {
             throw APIError(message: "Anthropic API key not set. Go to Wordie → Settings (⌘,) to add your key.")
         }
@@ -58,7 +58,7 @@ struct ClaudeAPI {
         let userMessage = buildReprocessMessage(prompt: prompt, context: context, originalText: originalText, currentText: currentText)
 
         let body: [String: Any] = [
-            "model": "claude-sonnet-4-20250514",
+            "model": model,
             "max_tokens": 4096,
             "messages": [
                 [
@@ -91,7 +91,7 @@ struct ClaudeAPI {
         return resultText
     }
 
-    static func process(text: String, prompt: String, context: String, apiKey: String) async throws -> String {
+    static func process(text: String, prompt: String, context: String, apiKey: String, model: String) async throws -> String {
         guard !apiKey.isEmpty else {
             throw APIError(message: "Anthropic API key not set. Go to Wordie → Settings (⌘,) to add your key.")
         }
@@ -107,7 +107,7 @@ struct ClaudeAPI {
         let userMessage = buildUserMessage(prompt: prompt, context: context, text: text)
 
         let body: [String: Any] = [
-            "model": "claude-sonnet-4-20250514",
+            "model": model,
             "max_tokens": 4096,
             "messages": [
                 [
